@@ -1,6 +1,6 @@
 {
   "name": "azure-functions-essentials",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Essential utilities for Azure Functions",
   "repository": "https://github.com/AlexPshul/azure-functions-essentials",
   "main": "index.js",
@@ -40,4 +40,3 @@
     "@azure/functions": ">=4.11.0 <5"
   }
 }
-
