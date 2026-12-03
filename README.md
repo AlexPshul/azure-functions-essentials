@@ -241,12 +241,20 @@ app.post('chat', {
 Parse query params without pulling your hair out:
 
 ```typescript
-import { getQuery, getQueryFlag } from 'azure-functions-essentials';
+import { getQuery, getQueryFlag, getQueryNumber } from 'azure-functions-essentials';
 
-const limit = getQuery(request, 'limit'); // Will throw if missing
-const page = getQuery(request, 'page', true); // Optional, returns null if missing
-const includeDeleted = getQueryFlag(request, 'includeDeleted'); // Boolean flags made easy
+const search = getQuery(request, 'search'); // Required string
+const sort = getQuery(request, 'sort', true); // Optional string, or null if missing
+const includeDeleted = getQueryFlag(request, 'includeDeleted');
+
+const page = getQueryNumber(request, 'page', false); // Required number
+const offset = getQueryNumber(request, 'offset', undefined); // Number, or undefined if missing
+const limit = getQueryNumber(request, 'limit', 25, { min: 1, max: 100 }); // Defaults to 25 if missing
 ```
+
+`getQueryFlag` returns `false` when the parameter is missing or its value is `false` (case-insensitive). A bare flag like `?includeDeleted` returns `true`.
+
+`getQueryNumber` throws on blank, nonnumeric, non-finite, or out-of-range values. A default is only used when the parameter is missing, and the inclusive `min` and `max` also apply to the default.
 
 ### ⏰ Keep-Alive Timer
 
