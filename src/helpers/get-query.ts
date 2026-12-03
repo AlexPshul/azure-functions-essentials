@@ -52,3 +52,56 @@ export const getQueryFlag = (request: HttpRequest, key: string) => {
   const value = getQuery(request, key, true);
   return value !== null && value.toLowerCase() !== 'false';
 };
+
+export type QueryNumberOptions = { min?: number; max?: number };
+
+/**
+ * Reads a finite number from a query parameter.
+ *
+ * @param request - The HTTP request to read.
+ * @param key - The query parameter name.
+ * @param defaultValue - Pass a number to use when missing, `undefined` to allow missing values, or `false` to require a value.
+ * @param options - Optional inclusive `min` and `max` bounds, applied to both supplied values and numeric defaults.
+ * @returns The parsed number or numeric default; `undefined` only when the parameter is missing and the default is `undefined`.
+ * @throws If a required parameter is missing, a supplied value is blank or not a finite number, or the result is outside the bounds.
+ * Invalid numeric defaults also throw. A default never replaces an invalid supplied value.
+ * @example
+ * getQueryNumber(request, 'count', false); // Required.
+ * getQueryNumber(request, 'count', undefined); // Optional, with no fallback.
+ * getQueryNumber(request, 'count', 10, { min: 0, max: 100 }); // Defaults to 10; accepts 0 through 100.
+ */
+export function getQueryNumber(request: HttpRequest, key: string, defaultValue: number | false, options?: QueryNumberOptions): number;
+/**
+ * Reads a finite number from a query parameter.
+ *
+ * @param request - The HTTP request to read.
+ * @param key - The query parameter name.
+ * @param defaultValue - Pass a number to use when missing, `undefined` to allow missing values, or `false` to require a value.
+ * @param options - Optional inclusive `min` and `max` bounds, applied to both supplied values and numeric defaults.
+ * @returns The parsed number or numeric default; `undefined` only when the parameter is missing and the default is `undefined`.
+ * @throws If a required parameter is missing, a supplied value is blank or not a finite number, or the result is outside the bounds.
+ * Invalid numeric defaults also throw. A default never replaces an invalid supplied value.
+ * @example
+ * getQueryNumber(request, 'count', false); // Required.
+ * getQueryNumber(request, 'count', undefined); // Optional, with no fallback.
+ * getQueryNumber(request, 'count', 10, { min: 0, max: 100 }); // Defaults to 10; accepts 0 through 100.
+ */
+export function getQueryNumber(
+  request: HttpRequest,
+  key: string,
+  defaultValue: number | false | undefined,
+  options?: QueryNumberOptions,
+): number | undefined;
+export function getQueryNumber(request: HttpRequest, key: string, defaultValue: number | false | undefined, options: QueryNumberOptions = {}) {
+  const rawValue = getQuery(request, key, true);
+  if (rawValue === null && defaultValue === false) throw new Error(`[${key}] query param is required`);
+  if (rawValue === null && defaultValue === undefined) return undefined;
+
+  const value = rawValue === null ? defaultValue : Number(rawValue);
+  if (typeof value !== 'number' || !Number.isFinite(value) || rawValue?.trim() === '') {
+    throw new Error(`[${key}] query param must be a finite number`);
+  }
+  if (options.min !== undefined && value < options.min) throw new Error(`[${key}] query param must be at least ${options.min}`);
+  if (options.max !== undefined && value > options.max) throw new Error(`[${key}] query param must be at most ${options.max}`);
+  return value;
+}
